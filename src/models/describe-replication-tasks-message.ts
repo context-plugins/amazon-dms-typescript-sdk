@@ -1,0 +1,47 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { filterSchema, type Filter } from "./filter.js";
+
+export type DescribeReplicationTasksMessage = {
+  /**
+   * Filters applied to replication tasks. Valid filter names: replication-task-arn |
+   * replication-task-id | migration-type | endpoint-arn | replication-instance-arn
+   */
+  filters?: Filter[];
+  /**
+   * The maximum number of records to include in the response. If more records exist than the
+   * specified MaxRecords value, a pagination token called a marker is included in the response so
+   * that the remaining results can be retrieved. Default: 100 Constraints: Minimum 20, maximum 100.
+   */
+  maxRecords?: number;
+  /**
+   * An optional pagination token provided by a previous request. If this parameter is specified,
+   * the response includes only records beyond the marker, up to the value specified by MaxRecords.
+   */
+  marker?: string;
+  /**
+   * An option to set to avoid returning information about settings. Use this to reduce overhead
+   * when setting information is too large. To use this option, choose true; otherwise, choose false
+   * (the default).
+   */
+  withoutSettings?: boolean;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const describeReplicationTasksMessageSchema: Schema<DescribeReplicationTasksMessage> =
+  s.object<DescribeReplicationTasksMessage>(
+    {
+      filters: s.optional(s.array(s.lazy(() => filterSchema))),
+      maxRecords: s.optional(s.int()),
+      marker: s.optional(s.string()),
+      withoutSettings: s.optional(s.boolean()),
+      _keysMap: {
+        filters: "Filters",
+        maxRecords: "MaxRecords",
+        marker: "Marker",
+        withoutSettings: "WithoutSettings",
+      },
+    },
+    { additionalProperties: s.json() },
+  );
